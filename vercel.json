@@ -1,6 +1,6 @@
 {
   "crons": [
-    { "path": "/api/cron/expire-orders", "schedule": "*/15 * * * *" },
-    { "path": "/api/cron/reconcile-payments", "schedule": "7 * * * *" }
+    { "path": "/api/cron/expire-orders", "schedule": "17 6 * * *" },
+    { "path": "/api/cron/reconcile-payments", "schedule": "37 6 * * *" }
   ]
 }
