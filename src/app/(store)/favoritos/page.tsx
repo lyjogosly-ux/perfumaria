@@ -26,7 +26,7 @@ export default async function FavoritesPage() {
     <div className="container-x py-12">
       <h1 className="text-d-2">Favoritos</h1>
       {items.length === 0 ? (
-        <div className="mt-8"><p className="text-pedra">Você ainda não salvou nenhum perfume. Use o coração na página do produto para guardar os que quiser.</p><Link href="/perfumes" className="btn-noir mt-6">Explorar perfumes</Link></div>
+        <div className="mt-8"><p className="text-pedra">Você ainda não salvou nenhum perfume. Use o coração na página do produto para guardar os que quiser.</p><Link href="/produtos" className="btn-noir mt-6">Explorar perfumes</Link></div>
       ) : (
         <div className="mt-10 grid grid-cols-2 gap-x-5 gap-y-12 md:grid-cols-4">{items.map((p) => <ProductCard key={p.id} p={p} />)}</div>
       )}

@@ -3,10 +3,13 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
 
 type Opt = { name: string; slug: string };
-const PRICES: [string, string, string][] = [["", "200", "Até R$ 200"], ["200", "400", "R$ 200 a R$ 400"], ["400", "700", "R$ 400 a R$ 700"], ["700", "", "Acima de R$ 700"]];
-const VOLUMES = [30, 50, 75, 80, 90, 100, 125, 150, 200];
+type Tree = { name: string; slug: string; children: Opt[] }[];
+const PRICES: [string, string, string][] = [["", "50", "Até R$ 50"], ["50", "150", "R$ 50 a R$ 150"], ["150", "400", "R$ 150 a R$ 400"], ["400", "", "Acima de R$ 400"]];
+const VOLUMES = [30, 50, 75, 80, 100, 125, 150, 200];
 
-export function CatalogFilters({ brands, families }: { brands: Opt[]; families: Opt[] }) {
+export function CatalogFilters({ tree, brands, families, models, colors, showPerfume, showPhone }: {
+  tree: Tree; brands: Opt[]; families: Opt[]; models: (Opt & { brand: string })[]; colors: string[]; showPerfume: boolean; showPhone: boolean;
+}) {
   const router = useRouter();
   const pathname = usePathname();
   const sp = useSearchParams();
@@ -29,58 +32,108 @@ export function CatalogFilters({ brands, families }: { brands: Opt[]; families: 
   };
   const inList = (key: string, slug: string) => (sp.get(key) ?? "").split(",").includes(slug);
   const active = [...sp.keys()].filter((k) => !["ordem", "pagina", "q"].includes(k)).length;
+  const selectedRoot = tree.find((r) => inList("categoria", r.slug) || r.children.some((c) => inList("categoria", c.slug)));
 
   return (
     <aside>
       <div className="flex items-center justify-between gap-3 lg:block">
-        <button className="btn-linha w-full lg:hidden" onClick={() => setOpen(!open)} aria-expanded={open}>
-          Filtrar{active ? ` (${active})` : ""}
-        </button>
+        <button className="btn-linha w-full lg:hidden" onClick={() => setOpen(!open)} aria-expanded={open}>Filtrar{active ? ` (${active})` : ""}</button>
         <label className="sr-only" htmlFor="ordem">Ordenar</label>
         <select id="ordem" className="field w-full lg:mb-8" value={sp.get("ordem") ?? "relevancia"} onChange={(e) => update({ ordem: e.target.value === "relevancia" ? null : e.target.value })}>
           <option value="relevancia">Mais relevantes</option>
+          <option value="mais-vendidos">Mais vendidos</option>
           <option value="menor-preco">Menor preço</option>
           <option value="maior-preco">Maior preço</option>
-          <option value="novidades">Novidades</option>
+          <option value="novidades">Lançamentos</option>
           <option value="nome">Nome (A–Z)</option>
         </select>
       </div>
 
       <div className={`${open ? "block" : "hidden"} mt-6 space-y-8 lg:mt-0 lg:block`}>
-        <Group title="Para quem">
-          {[["feminino", "Feminino"], ["masculino", "Masculino"], ["unissex", "Unissex"]].map(([v, l]) => (
-            <Radio key={v} label={l} checked={sp.get("genero") === v} onChange={() => update({ genero: sp.get("genero") === v ? null : v })} />
+        <Group title="Categoria">
+          {tree.map((r) => (
+            <div key={r.slug}>
+              <Radio label={r.name} checked={sp.get("categoria") === r.slug} onChange={() => update({ categoria: sp.get("categoria") === r.slug ? null : r.slug })} />
+              {selectedRoot?.slug === r.slug && r.children.length > 0 && (
+                <div className="ml-6 mt-2 space-y-2">
+                  {r.children.map((c) => <Radio key={c.slug} label={c.name} checked={sp.get("categoria") === c.slug} onChange={() => update({ categoria: sp.get("categoria") === c.slug ? r.slug : c.slug })} />)}
+                </div>
+              )}
+            </div>
           ))}
         </Group>
-        <Group title="Origem">
-          {[["importado", "Importados"], ["arabe", "Árabes"], ["nacional", "Nacionais"]].map(([v, l]) => (
-            <Radio key={v} label={l} checked={sp.get("origem") === v} onChange={() => update({ origem: sp.get("origem") === v ? null : v })} />
-          ))}
-        </Group>
-        <Group title="Família olfativa">
-          {families.map((f) => <Check key={f.slug} label={f.name} checked={inList("familia", f.slug)} onChange={() => toggleList("familia", f.slug)} />)}
-        </Group>
+
+        {showPhone && (
+          <>
+            <Group title="Compatibilidade">
+              {[["apple", "iPhone (Apple)"], ["samsung", "Samsung Galaxy"]].map(([v, l]) => (
+                <Radio key={v} label={l} checked={sp.get("compat") === v} onChange={() => update({ compat: sp.get("compat") === v ? null : v, modelo: null })} />
+              ))}
+            </Group>
+            {models.length > 0 && (
+              <Group title="Modelo do celular">
+                <div className="max-h-56 space-y-2 overflow-y-auto pr-2">
+                  {models.filter((m) => !sp.get("compat") || m.brand.toLowerCase() === sp.get("compat")).map((m) => (
+                    <Check key={m.slug} label={m.name} checked={inList("modelo", m.slug)} onChange={() => toggleList("modelo", m.slug)} />
+                  ))}
+                </div>
+              </Group>
+            )}
+          </>
+        )}
+
+        {colors.length > 0 && (
+          <Group title="Cor">
+            <div className="flex flex-wrap gap-2">
+              {colors.map((c) => (
+                <button key={c} onClick={() => toggleList("cor", c)} aria-pressed={inList("cor", c)}
+                  className={`border px-3 py-1.5 text-sm ${inList("cor", c) ? "border-noir bg-noir text-white" : "border-noir/20 hover:border-noir"}`}>{c}</button>
+              ))}
+            </div>
+          </Group>
+        )}
+
         {brands.length > 0 && (
           <Group title="Marca">
-            <div className="max-h-64 space-y-2 overflow-y-auto pr-2">
+            <div className="max-h-56 space-y-2 overflow-y-auto pr-2">
               {brands.map((b) => <Check key={b.slug} label={b.name} checked={inList("marca", b.slug)} onChange={() => toggleList("marca", b.slug)} />)}
             </div>
           </Group>
         )}
+
         <Group title="Preço">
           {PRICES.map(([min, max, label]) => (
             <Radio key={label} label={label} checked={(sp.get("min") ?? "") === min && (sp.get("max") ?? "") === max && !!(min || max)}
               onChange={() => update({ min: min || null, max: max || null })} />
           ))}
         </Group>
-        <Group title="Volume">
-          <div className="flex flex-wrap gap-2">
-            {VOLUMES.map((v) => (
-              <button key={v} onClick={() => update({ volume: sp.get("volume") === String(v) ? null : String(v) })} aria-pressed={sp.get("volume") === String(v)}
-                className={`border px-3 py-1.5 text-sm ${sp.get("volume") === String(v) ? "border-noir bg-noir text-white" : "border-noir/20 hover:border-noir"}`}>{v} ml</button>
-            ))}
-          </div>
-        </Group>
+
+        {showPerfume && (
+          <>
+            <Group title="Perfumes para">
+              {[["feminino", "Feminino"], ["masculino", "Masculino"], ["unissex", "Unissex"]].map(([v, l]) => (
+                <Radio key={v} label={l} checked={sp.get("genero") === v} onChange={() => update({ genero: sp.get("genero") === v ? null : v })} />
+              ))}
+            </Group>
+            <Group title="Origem do perfume">
+              {[["importado", "Importados"], ["arabe", "Árabes"], ["nacional", "Nacionais"]].map(([v, l]) => (
+                <Radio key={v} label={l} checked={sp.get("origem") === v} onChange={() => update({ origem: sp.get("origem") === v ? null : v })} />
+              ))}
+            </Group>
+            <Group title="Família olfativa">
+              {families.map((f) => <Check key={f.slug} label={f.name} checked={inList("familia", f.slug)} onChange={() => toggleList("familia", f.slug)} />)}
+            </Group>
+            <Group title="Volume">
+              <div className="flex flex-wrap gap-2">
+                {VOLUMES.map((v) => (
+                  <button key={v} onClick={() => update({ volume: sp.get("volume") === String(v) ? null : String(v) })} aria-pressed={sp.get("volume") === String(v)}
+                    className={`border px-3 py-1.5 text-sm ${sp.get("volume") === String(v) ? "border-noir bg-noir text-white" : "border-noir/20 hover:border-noir"}`}>{v} ml</button>
+                ))}
+              </div>
+            </Group>
+          </>
+        )}
+
         <Group title="Disponibilidade">
           <Check label="Somente em estoque" checked={sp.get("estoque") === "1"} onChange={() => update({ estoque: sp.get("estoque") === "1" ? null : "1" })} />
           <Check label="Em promoção" checked={sp.get("promocao") === "1"} onChange={() => update({ promocao: sp.get("promocao") === "1" ? null : "1" })} />
@@ -98,5 +151,5 @@ function Check({ label, checked, onChange }: { label: string; checked: boolean; 
   return <label className="flex cursor-pointer items-center gap-3 text-[0.95rem]"><input type="checkbox" checked={checked} onChange={onChange} className="h-4 w-4 accent-[#A8834A]" />{label}</label>;
 }
 function Radio({ label, checked, onChange }: { label: string; checked: boolean; onChange: () => void }) {
-  return <label className="flex cursor-pointer items-center gap-3 text-[0.95rem]"><input type="checkbox" checked={checked} onChange={onChange} className="h-4 w-4 rounded-full accent-[#A8834A]" />{label}</label>;
+  return <label className="flex cursor-pointer items-center gap-3 text-[0.95rem]"><input type="radio" checked={checked} onChange={onChange} onClick={() => checked && onChange()} className="h-4 w-4 accent-[#A8834A]" />{label}</label>;
 }

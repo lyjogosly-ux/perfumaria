@@ -7,7 +7,7 @@ export const metadata = { title: "Estoque" };
 export default async function StockPage({ searchParams }: { searchParams: Promise<{ q?: string; baixo?: string }> }) {
   const { supabase, role } = await requireAdmin("viewer");
   const sp = await searchParams;
-  let q = supabase.from("product_variants").select("id, sku, volume_ml, stock, low_stock_threshold, active, products!inner(name, brands(name))").order("stock").limit(300);
+  let q = supabase.from("product_variants").select("id, sku, volume_ml, color, option_label, stock, low_stock_threshold, active, products!inner(name, brands(name))").order("stock").limit(300);
   if (sp.q) q = q.or(`sku.ilike.%${sp.q.replace(/[%_,()]/g, "")}%`);
   const { data } = await q;
   const rows = (data ?? []).filter((v) => sp.baixo !== "1" || v.stock <= v.low_stock_threshold);
@@ -27,7 +27,7 @@ export default async function StockPage({ searchParams }: { searchParams: Promis
           const p = v.products as unknown as { name: string; brands: { name: string } | null };
           return (
             <tr key={v.id}>
-              <Td>{p.name} {v.volume_ml} ml<span className="block text-xs text-pedra">{p.brands?.name}{!v.active && " — volume inativo"}</span></Td>
+              <Td>{p.name} {[v.volume_ml ? `${v.volume_ml} ml` : null, v.color, v.option_label].filter(Boolean).join(" · ")}<span className="block text-xs text-pedra">{p.brands?.name}{!v.active && " — volume inativo"}</span></Td>
               <Td>{v.sku}</Td>
               <Td><Badge tone={v.stock === 0 ? "bad" : v.stock <= v.low_stock_threshold ? "warn" : "neutral"}>{v.stock} un.</Badge></Td>
               <Td>{canRole(role, "operator") && <StockAdjust variantId={v.id} current={v.stock} />}</Td>

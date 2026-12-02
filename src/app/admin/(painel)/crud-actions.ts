@@ -27,7 +27,18 @@ const ENTITIES = {
   },
   categories: {
     role: "manager" as AdminRole, path: "/admin/marcas",
-    schema: z.object({ name: z.string().trim().min(1).max(60), sort: z.coerce.number().int().default(0), active: bool }).transform((d) => ({ ...d, slug: slugify(d.name) })),
+    schema: z.object({
+      name: z.string().trim().min(1).max(60), sort: z.coerce.number().int().default(0), active: bool,
+      parent_id: z.string().uuid().or(z.literal("")).optional().transform((v) => v || null),
+      slug: z.string().trim().max(60).optional(),
+    }).transform((d) => ({ ...d, slug: slugify(d.slug || d.name) })),
+  },
+  phone_models: {
+    role: "manager" as AdminRole, path: "/admin/modelos",
+    schema: z.object({
+      brand: z.enum(["Apple", "Samsung", "Motorola", "Xiaomi", "Outros"]),
+      name: z.string().trim().min(2).max(60), sort: z.coerce.number().int().default(0), active: bool,
+    }).transform((d) => ({ ...d, slug: slugify(d.name) })),
   },
   olfactory_families: {
     role: "manager" as AdminRole, path: "/admin/marcas",

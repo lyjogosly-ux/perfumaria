@@ -4,7 +4,7 @@ import type { CartItem } from "./cart-context";
 
 export type QuoteLine = {
   variantId: string; available: boolean; quantity: number; requested?: number; stock?: number; name?: string; slug?: string;
-  brand?: string | null; volumeMl?: number; unitCents?: number; listCents?: number; totalCents?: number; image?: string | null; message?: string | null;
+  brand?: string | null; volumeMl?: number | null; label?: string | null; productType?: string; unitCents?: number; listCents?: number; totalCents?: number; image?: string | null; message?: string | null;
 };
 export type Quote = {
   lines: QuoteLine[]; subtotalCents: number; discountCents: number; totalCents: number; loggedIn: boolean;

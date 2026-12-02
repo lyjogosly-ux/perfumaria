@@ -57,13 +57,13 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
       <div className="mt-6 grid gap-6 xl:grid-cols-2">
         <Card title="Produtos mais vendidos">
           <Table head={["Produto", "Qtd.", "Receita"]} empty={!d.top_products.length}>
-            {d.top_products.map((p) => <tr key={p.name + p.volume_ml}><Td>{p.name} {p.volume_ml} ml</Td><Td className="preco">{p.qty}</Td><Td className="preco">{formatBRL(p.revenue_cents)}</Td></tr>)}
+            {d.top_products.map((p) => <tr key={p.name + p.volume_ml}><Td>{p.name}{p.volume_ml ? ` ${p.volume_ml} ml` : ""}</Td><Td className="preco">{p.qty}</Td><Td className="preco">{formatBRL(p.revenue_cents)}</Td></tr>)}
           </Table>
           <p className="mt-3 text-sm text-pedra">{d.items_sold} itens vendidos — Pix: {d.by_method.pix ?? 0} pedidos, cartão: {d.by_method.credit_card ?? 0}</p>
         </Card>
         <Card title="Estoque baixo">
           <Table head={["Produto", "SKU", "Estoque"]} empty={!d.low_stock.length}>
-            {d.low_stock.map((v) => <tr key={v.id}><Td>{v.name} {v.volume_ml} ml</Td><Td>{v.sku}</Td><Td><Badge tone={v.stock === 0 ? "bad" : "warn"}>{v.stock === 0 ? "esgotado" : `${v.stock} un.`}</Badge></Td></tr>)}
+            {d.low_stock.map((v) => <tr key={v.id}><Td>{v.name}{v.volume_ml ? ` ${v.volume_ml} ml` : ""}</Td><Td>{v.sku}</Td><Td><Badge tone={v.stock === 0 ? "bad" : "warn"}>{v.stock === 0 ? "esgotado" : `${v.stock} un.`}</Badge></Td></tr>)}
           </Table>
           <Link href="/admin/estoque" className="link mt-3 inline-block text-sm">Ajustar estoque</Link>
         </Card>

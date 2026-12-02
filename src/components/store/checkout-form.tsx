@@ -90,7 +90,7 @@ export function CheckoutForm(props: {
   }
 
   if (!ready) return <p className="mt-10 text-pedra">Carregando…</p>;
-  if (!items.length) return <div className="mt-10"><p className="text-pedra">Sua sacola está vazia.</p><Link href="/perfumes" className="btn-noir mt-6">Ver perfumes</Link></div>;
+  if (!items.length) return <div className="mt-10"><p className="text-pedra">Sua sacola está vazia.</p><Link href="/produtos" className="btn-noir mt-6">Ver perfumes</Link></div>;
   if (!props.emailConfirmed) return <p className="mt-10 max-w-lg border border-ouro/50 bg-linho p-6">Confirme seu e-mail pelo link que enviamos para <b>{props.email}</b> e volte para finalizar a compra.</p>;
 
   return (
@@ -186,7 +186,7 @@ export function CheckoutForm(props: {
         <h2 className="font-display text-2xl">Seu pedido</h2>
         <ul className="mt-5 space-y-3 text-sm">
           {quote?.lines.filter((l) => l.available).map((l) => (
-            <li key={l.variantId} className="flex justify-between gap-4"><span>{l.quantity}× {l.name} {l.volumeMl} ml</span><span className="preco">{formatBRL(l.totalCents ?? 0)}</span></li>
+            <li key={l.variantId} className="flex justify-between gap-4"><span>{l.quantity}× {l.name}{l.label ? ` — ${l.label}` : ""}</span><span className="preco">{formatBRL(l.totalCents ?? 0)}</span></li>
           ))}
         </ul>
         <dl className="preco mt-5 space-y-2 border-t border-noir/15 pt-4 text-sm">

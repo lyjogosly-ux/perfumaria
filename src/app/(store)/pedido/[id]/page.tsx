@@ -70,8 +70,8 @@ export default async function OrderPage({ params, searchParams }: { params: Prom
           <section>
             <h2 className="font-display text-2xl">Itens</h2>
             <ul className="mt-4 divide-y divide-noir/10 border-y border-noir/10">
-              {order.order_items.map((i: { id: string; quantity: number; product_name: string; brand_name: string | null; volume_ml: number; total_cents: number }) => (
-                <li key={i.id} className="flex justify-between gap-4 py-4"><span>{i.quantity}× {i.product_name}{i.brand_name ? ` — ${i.brand_name}` : ""}, {i.volume_ml} ml</span><span className="preco">{formatBRL(i.total_cents)}</span></li>
+              {order.order_items.map((i: { id: string; quantity: number; product_name: string; brand_name: string | null; variant_label: string | null; total_cents: number }) => (
+                <li key={i.id} className="flex justify-between gap-4 py-4"><span>{i.quantity}× {i.product_name}{i.brand_name ? ` — ${i.brand_name}` : ""}{i.variant_label ? `, ${i.variant_label}` : ""}</span><span className="preco">{formatBRL(i.total_cents)}</span></li>
               ))}
             </ul>
           </section>

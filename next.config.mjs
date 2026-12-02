@@ -44,6 +44,12 @@ const nextConfig = {
     ];
   },
   experimental: { serverActions: { bodySizeLimit: "6mb" } },
+  async redirects() {
+    return [
+      { source: "/perfumes", destination: "/produtos?categoria=perfumaria", permanent: true },
+      { source: "/perfume/:slug", destination: "/produto/:slug", permanent: true },
+    ];
+  },
 };
 
 export default nextConfig;

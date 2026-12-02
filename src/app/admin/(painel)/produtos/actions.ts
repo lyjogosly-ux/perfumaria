@@ -16,7 +16,10 @@ const money = z.string().trim().transform((v, ctx) => {
 
 const variantSchema = z.object({
   id: z.string().uuid().optional(),
-  volume_ml: z.coerce.number().int().min(1).max(5000),
+  volume_ml: z.union([z.literal(""), z.null(), z.undefined(), z.coerce.number().int().min(1).max(5000)]).transform((v) => (typeof v === "number" ? v : null)),
+  color: z.string().trim().max(40).optional().nullable().transform((v) => v || null),
+  color_hex: z.string().trim().regex(/^#[0-9A-Fa-f]{6}$/, "Cor em hexadecimal, ex.: #000000").or(z.literal("")).optional().nullable().transform((v) => v || null),
+  option_label: z.string().trim().max(60).optional().nullable().transform((v) => v || null),
   sku: z.string().trim().min(2).max(60),
   ean: z.string().trim().max(20).optional().nullable(),
   price: money,
@@ -34,8 +37,9 @@ const productSchema = z.object({
   brand_id: z.string().uuid().nullable().or(z.literal("").transform(() => null)),
   category_id: z.string().uuid().nullable().or(z.literal("").transform(() => null)),
   family_id: z.string().uuid().nullable().or(z.literal("").transform(() => null)),
-  gender: z.enum(["masculino", "feminino", "unissex"]),
-  origin: z.enum(["importado", "arabe", "nacional"]),
+  product_type: z.enum(["perfume", "acessorio", "eletronico", "importado"]),
+  gender: z.enum(["masculino", "feminino", "unissex", ""]).transform((v) => v || null),
+  origin: z.enum(["importado", "arabe", "nacional", ""]).transform((v) => v || null),
   concentration: z.string().trim().max(40).optional(),
   short_description: z.string().trim().max(300).optional(),
   description: z.string().trim().max(8000).optional(),
@@ -53,7 +57,8 @@ export type SaveState = { error?: string; ok?: string } | null;
 export async function saveProduct(_: SaveState, fd: FormData): Promise<SaveState> {
   const { supabase } = await requireAdmin("operator");
   const id = fd.get("id") ? String(fd.get("id")) : null;
-  const parsed = productSchema.safeParse(Object.fromEntries(fd));
+  const parsed = productSchema.safeParse(Object.fromEntries([...fd.entries()].filter(([k]) => k !== "models")));
+  const modelIds = fd.getAll("models").map(String).filter((m) => z.string().uuid().safeParse(m).success);
   if (!parsed.success) return { error: parsed.error.issues[0].message };
   let variants: z.infer<typeof variantSchema>[];
   try {
@@ -62,10 +67,13 @@ export async function saveProduct(_: SaveState, fd: FormData): Promise<SaveState
     if (!v.success) return { error: v.error.issues[0].message };
     variants = v.data;
   } catch { return { error: "Volumes inválidos" }; }
+  const vname = (v: { volume_ml: number | null; color: string | null; option_label: string | null; sku: string }) =>
+    [v.volume_ml ? `${v.volume_ml} ml` : null, v.color, v.option_label].filter(Boolean).join(" ") || v.sku;
   for (const v of variants) {
-    if (!v.price) return { error: `Informe o preço do volume ${v.volume_ml} ml` };
-    if (v.promo_price && v.promo_price >= v.price) return { error: `O preço promocional de ${v.volume_ml} ml deve ser menor que o preço normal` };
+    if (!v.price) return { error: `Informe o preço da variação ${vname(v)}` };
+    if (v.promo_price && v.promo_price >= v.price) return { error: `O preço promocional de ${vname(v)} deve ser menor que o preço normal` };
   }
+  if (parsed.data.product_type === "perfume" && variants.some((v) => !v.volume_ml)) return { error: "Perfumes precisam do volume (ml) em cada variação." };
 
   const d = parsed.data;
   const row = { ...d, slug: slugify(d.slug || d.name), concentration: d.concentration || null, short_description: d.short_description || null,
@@ -83,18 +91,22 @@ export async function saveProduct(_: SaveState, fd: FormData): Promise<SaveState
 
   for (const v of variants) {
     const base = {
-      product_id: saved.id, volume_ml: v.volume_ml, sku: v.sku.toUpperCase(), ean: v.ean || null, price_cents: v.price!, promo_price_cents: v.promo_price,
+      product_id: saved.id, volume_ml: v.volume_ml, color: v.color, color_hex: v.color_hex, option_label: v.option_label, sku: v.sku.toUpperCase(), ean: v.ean || null, price_cents: v.price!, promo_price_cents: v.promo_price,
       promo_ends_at: v.promo_ends_at ? new Date(v.promo_ends_at).toISOString() : null, low_stock_threshold: v.low_stock_threshold, weight_g: v.weight_g, active: v.active,
     };
     // Estoque só é definido na criação; depois, ajustes passam pela tela de estoque (com histórico)
     const res = v.id
       ? await supabase.from("product_variants").update(base).eq("id", v.id)
       : await supabase.from("product_variants").insert({ ...base, stock: v.stock ?? 0 });
-    if (res.error) return { error: res.error.code === "23505" ? `SKU ${v.sku} ou volume ${v.volume_ml} ml repetido.` : `Erro no volume ${v.volume_ml} ml: ${res.error.message}` };
+    if (res.error) return { error: res.error.code === "23505" ? `SKU ${v.sku} ou variação ${vname(v)} repetida.` : `Erro na variação ${vname(v)}: ${res.error.message}` };
   }
 
+  // Compatibilidade com modelos de celular
+  await supabase.from("product_compat").delete().eq("product_id", saved.id);
+  if (modelIds.length) await supabase.from("product_compat").insert(modelIds.map((model_id) => ({ product_id: saved.id, model_id })));
+
   revalidatePath("/admin/produtos");
-  revalidatePath(`/perfume/${row.slug}`);
+  revalidatePath(`/produto/${row.slug}`);
   if (!id) redirect(`/admin/produtos/${saved.id}?criado=1`);
   return { ok: "Produto salvo." };
 }

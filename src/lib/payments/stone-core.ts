@@ -25,7 +25,7 @@ export type OrderForPayment = {
     recipient: string; cep: string; street: string; number: string;
     complement?: string | null; district: string; city: string; state: string;
   };
-  items: { product_name: string; volume_ml: number; sku: string; unit_price_cents: number; quantity: number }[];
+  items: { product_name: string; volume_ml: number | null; variant_label?: string | null; sku: string; unit_price_cents: number; quantity: number }[];
 };
 
 /**
@@ -72,7 +72,7 @@ export function buildOrderPayload(order: OrderForPayment, payment: PaymentInput)
 
   const items = order.items.map((i, idx) => ({
     code: i.sku,
-    description: `${i.product_name} ${i.volume_ml}ml${i.quantity > 1 ? ` x${i.quantity}` : ""}`.slice(0, 256),
+    description: `${i.product_name}${i.variant_label ? ` ${i.variant_label}` : i.volume_ml ? ` ${i.volume_ml}ml` : ""}${i.quantity > 1 ? ` x${i.quantity}` : ""}`.slice(0, 256),
     amount: adjusted[idx],
     quantity: 1,
   })).filter((i) => i.amount > 0);

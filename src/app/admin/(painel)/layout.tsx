@@ -14,11 +14,12 @@ const NAV: { href: string; label: string; min: AdminRole; group: string }[] = [
   { href: "/admin/produtos", label: "Produtos", min: "viewer", group: "Catálogo" },
   { href: "/admin/estoque", label: "Estoque", min: "viewer", group: "Catálogo" },
   { href: "/admin/marcas", label: "Marcas e categorias", min: "manager", group: "Catálogo" },
+  { href: "/admin/modelos", label: "Modelos de celular", min: "manager", group: "Catálogo" },
   { href: "/admin/cupons", label: "Cupons", min: "manager", group: "Marketing" },
   { href: "/admin/banners", label: "Banners", min: "operator", group: "Marketing" },
   { href: "/admin/conteudo", label: "Páginas institucionais", min: "owner", group: "Marketing" },
   { href: "/admin/frete", label: "Frete", min: "manager", group: "Configurações" },
-  { href: "/admin/configuracoes", label: "Empresa e pagamentos", min: "owner", group: "Configurações" },
+  { href: "/admin/configuracoes", label: "Empresa, contato e pagamentos", min: "owner", group: "Configurações" },
   { href: "/admin/usuarios", label: "Usuários do painel", min: "owner", group: "Configurações" },
   { href: "/admin/mensagens", label: "Mensagens e LGPD", min: "operator", group: "Configurações" },
   { href: "/admin/auditoria", label: "Auditoria", min: "manager", group: "Configurações" },
@@ -33,7 +34,7 @@ export default async function PanelLayout({ children }: { children: React.ReactN
     <div className="lg:grid lg:min-h-screen lg:grid-cols-[250px_1fr]">
       <aside className="bg-noir text-areia lg:sticky lg:top-0 lg:h-screen lg:overflow-y-auto">
         <div className="flex items-center justify-between px-6 py-5 lg:block">
-          <Link href="/admin" className="font-display text-2xl text-white">{s.store.name}</Link>
+          <Link href="/admin" aria-label={s.store.name}>{/* eslint-disable-next-line @next/next/no-img-element */}<img src="/brand/prime-logo-negativo.svg" alt={s.store.name} className="h-10 w-auto" /></Link>
           <p className="text-xs text-areia/60 lg:mt-1">{user.email} — {ROLE_LABEL[role]}</p>
         </div>
         <nav className="flex gap-1 overflow-x-auto px-3 pb-3 text-sm lg:block lg:space-y-5 lg:px-4" aria-label="Painel">

@@ -12,7 +12,7 @@ export default async function OrdersPage() {
     <div>
       <h1 className="text-d-3">Pedidos</h1>
       {!orders?.length ? (
-        <p className="mt-6 text-pedra">Você ainda não fez nenhum pedido. <Link href="/perfumes" className="link">Ver perfumes</Link></p>
+        <p className="mt-6 text-pedra">Você ainda não fez nenhum pedido. <Link href="/produtos" className="link">Ver perfumes</Link></p>
       ) : (
         <ul className="mt-8 divide-y divide-noir/10 border-y border-noir/10">
           {orders.map((o) => (

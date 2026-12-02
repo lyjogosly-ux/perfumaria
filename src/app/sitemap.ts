@@ -10,8 +10,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const { data } = await supabase.from("products").select("slug, updated_at").eq("active", true);
   return [
     { url: site, changeFrequency: "daily", priority: 1 },
-    { url: `${site}/perfumes`, changeFrequency: "daily", priority: 0.9 },
-    ...(data ?? []).map((p) => ({ url: `${site}/perfume/${p.slug}`, lastModified: p.updated_at, priority: 0.8 })),
+    { url: `${site}/produtos`, changeFrequency: "daily", priority: 0.9 },
+    ...(data ?? []).map((p) => ({ url: `${site}/produto/${p.slug}`, lastModified: p.updated_at, priority: 0.8 })),
     ...PAGE_SLUGS.map((s) => ({ url: `${site}/${s}`, priority: 0.3 })),
   ];
 }

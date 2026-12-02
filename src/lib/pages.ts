@@ -9,10 +9,15 @@ export type PageSlug = (typeof PAGE_SLUGS)[number];
 
 export const DEFAULT_PAGES: Record<PageSlug, { title: string; body: string }> = {
   sobre: {
-    title: "Sobre",
-    body: `{{loja}} é uma perfumaria on-line com perfumes importados, árabes e nacionais, femininos, masculinos e unissex.
+    title: "Sobre nós",
+    body: `## Quem somos
+A {{loja}} é uma loja dedicada à comercialização de perfumes, acessórios para celulares e produtos importados.
 
-Cada página de produto traz a família olfativa e as notas de saída, coração e fundo, para você escolher pelo que realmente gosta de sentir.
+Nossa proposta é reunir sofisticação, tecnologia e praticidade em um único lugar, oferecendo uma experiência de compra conveniente, com atendimento próximo ao cliente e compromisso com a qualidade dos produtos.
+
+Trabalhamos com perfumaria masculina, feminina e unissex, além de acessórios para iPhone, Samsung e diversos dispositivos eletrônicos.
+
+Nosso objetivo é proporcionar uma experiência de compra segura, transparente e satisfatória.
 
 ## Dados da empresa
 {{razao_social}}

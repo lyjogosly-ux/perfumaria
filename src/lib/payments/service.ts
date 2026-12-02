@@ -27,7 +27,7 @@ async function loadOrder(orderId: string) {
   const db = createServiceClient();
   const { data: order, error } = await db
     .from("orders")
-    .select("id, number, status, total_cents, shipping_cents, discount_cents, installments, payment_method, customer, shipping_address, expires_at, order_items(product_name, volume_ml, sku, unit_price_cents, quantity)")
+    .select("id, number, status, total_cents, shipping_cents, discount_cents, installments, payment_method, customer, shipping_address, expires_at, order_items(product_name, volume_ml, variant_label, sku, unit_price_cents, quantity)")
     .eq("id", orderId)
     .single();
   if (error || !order) throw new Error("Pedido não encontrado");

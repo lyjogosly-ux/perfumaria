@@ -23,7 +23,7 @@ export function CartView() {
 
   if (!ready) return <p className="mt-10 text-pedra">Carregando…</p>;
   if (!items.length) return (
-    <div className="mt-10"><p className="text-pedra">Sua sacola está vazia.</p><Link href="/perfumes" className="btn-noir mt-6">Ver perfumes</Link></div>
+    <div className="mt-10"><p className="text-pedra">Sua sacola está vazia.</p><Link href="/produtos" className="btn-noir mt-6">Ver perfumes</Link></div>
   );
 
   const hasUnavailable = quote?.lines.some((l) => !l.available);
@@ -33,11 +33,11 @@ export function CartView() {
       <ul className="divide-y divide-noir/10 border-y border-noir/10">
         {(quote?.lines ?? items.map((i) => ({ variantId: i.variantId, quantity: i.quantity, available: true }))).map((l) => (
           <li key={l.variantId} className="grid grid-cols-[88px_1fr_auto] gap-5 py-6">
-            <div className="relative aspect-[4/5] bg-linho"><ProductImage path={l.image ?? null} alt="" name={l.name ?? "?"} sizes="88px" /></div>
+            <div className="relative aspect-[4/5] bg-linho"><ProductImage path={l.image ?? null} alt="" name={l.name ?? "?"} kind={l.productType} sizes="88px" /></div>
             <div>
               {l.brand && <p className="text-sm text-pedra">{l.brand}</p>}
-              {l.slug ? <Link href={`/perfume/${l.slug}`} className="font-display text-xl">{l.name}</Link> : <span className="text-pedra">Carregando…</span>}
-              {l.volumeMl && <p className="text-sm text-pedra">{l.volumeMl} ml</p>}
+              {l.slug ? <Link href={`/produto/${l.slug}`} className="font-display text-xl">{l.name}</Link> : <span className="text-pedra">Carregando…</span>}
+              {l.label && <p className="text-sm text-pedra">{l.label}</p>}
               {l.message && <p className="mt-1 text-sm text-ouro-escuro">{l.message}</p>}
               <div className="mt-3 flex items-center gap-4">
                 <div className="flex items-center border border-noir/20">

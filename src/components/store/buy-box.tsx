@@ -8,7 +8,7 @@ import { formatCEP } from "@/lib/br";
 import { toggleFavorite } from "@/app/(store)/favoritos/actions";
 import type { PaymentSettings } from "@/lib/settings";
 
-type Variant = { id: string; volumeMl: number; sku: string; priceCents: number; listCents: number; stock: number };
+type Variant = { id: string; label: string; colorHex: string | null; sku: string; priceCents: number; listCents: number; stock: number };
 
 export function BuyBox({ productId, productName, variants, initialFavorite, loggedIn, payments }: {
   productId: string; productName: string; variants: Variant[]; initialFavorite: boolean; loggedIn: boolean; payments: PaymentSettings;
@@ -36,14 +36,14 @@ export function BuyBox({ productId, productName, variants, initialFavorite, logg
         </div>
       </div>
 
-      {variants.length > 0 && (
+      {variants.length > 1 && (
         <fieldset>
-          <legend className="mb-3 text-sm text-pedra">Volume</legend>
+          <legend className="mb-3 text-sm text-pedra">Opções</legend>
           <div className="flex flex-wrap gap-2">
             {variants.map((x) => (
               <button key={x.id} onClick={() => { setSelected(x.id); setQty(1); setAdded(false); }} aria-pressed={x.id === selected} disabled={x.stock <= 0}
                 className={`min-w-[88px] border px-4 py-2.5 text-left transition-colors ${x.id === selected ? "border-noir bg-noir text-white" : "border-noir/25 hover:border-noir"} disabled:border-noir/10 disabled:text-pedra/50 disabled:line-through`}>
-                <span className="block">{x.volumeMl} ml</span>
+                <span className="flex items-center gap-2">{x.colorHex && <span className="h-3.5 w-3.5 rounded-full border border-noir/20" style={{ background: x.colorHex }} />}{x.label}</span>
                 <span className={`block text-xs ${x.id === selected ? "text-areia" : "text-pedra"}`}>{x.stock > 0 ? formatBRL(x.priceCents) : "esgotado"}</span>
               </button>
             ))}
@@ -80,7 +80,7 @@ export function BuyBox({ productId, productName, variants, initialFavorite, logg
       {added && <button onClick={() => router.push("/carrinho")} className="link text-sm">Ir para a sacola e finalizar</button>}
 
       <ShippingSimulator subtotalCents={v.priceCents * qty} />
-      <p className="text-xs text-pedra">SKU {v.sku} — {productName}</p>
+      <p className="text-xs text-pedra">SKU {v.sku} — {productName}{variants.length === 1 && v.label !== "Único" ? ` — ${v.label}` : ""}</p>
     </div>
   );
 }

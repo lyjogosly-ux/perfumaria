@@ -11,7 +11,7 @@ const fields: FieldDef[] = [
   { name: "title", label: "Título", required: true, span: 2 },
   { name: "subtitle", label: "Texto de apoio", span: 3 },
   { name: "cta_label", label: "Texto do botão", placeholder: "Ver coleção" },
-  { name: "cta_url", label: "Link", placeholder: "/perfumes?origem=arabe", span: 2 },
+  { name: "cta_url", label: "Link", placeholder: "/produtos?origem=arabe", span: 2 },
   { name: "image", label: "Imagem para computador", type: "file", hint: "Topo: 2400×1200 px. Vitrine: 1600×1280 px.", span: 2 },
   { name: "image_mobile", label: "Imagem para celular (opcional)", type: "file", hint: "1080×1350 px" },
   { name: "sort", label: "Ordem", type: "number" },

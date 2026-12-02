@@ -7,8 +7,8 @@ const sans = Jost({ subsets: ["latin"], variable: "--font-sans", display: "swap"
 
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000"),
-  title: { default: "Perfumaria — perfumes importados, árabes e nacionais", template: "%s | Perfumaria" },
-  description: "Perfumes importados, árabes e nacionais com notas olfativas detalhadas, entrega para todo o Brasil e pagamento por Pix ou cartão.",
+  title: { default: "PRIME Perfumaria e Importados", template: "%s | PRIME Perfumaria e Importados" },
+  description: "Perfumes importados, árabes e nacionais, acessórios para iPhone e Samsung e produtos importados. Sofisticação, tecnologia e qualidade em um só lugar.",
   openGraph: { locale: "pt_BR", type: "website" },
 };
 

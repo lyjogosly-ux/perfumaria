@@ -11,7 +11,13 @@ const brandFields: FieldDef[] = [
   { name: "description", label: "Descrição", type: "textarea", span: 3 },
   { name: "active", label: "Ativa", type: "checkbox" },
 ];
-const catFields: FieldDef[] = [{ name: "name", label: "Nome", required: true, span: 2 }, { name: "sort", label: "Ordem", type: "number" }, { name: "active", label: "Ativa", type: "checkbox" }];
+const catFieldsFor = (roots: { id: string; name: string }[]): FieldDef[] => [
+  { name: "name", label: "Nome", required: true, span: 2 },
+  { name: "sort", label: "Ordem no menu", type: "number" },
+  { name: "parent_id", label: "Dentro de (deixe vazio para categoria principal)", type: "select", options: [["", "— categoria principal —"], ...roots.map((r) => [r.id, r.name] as [string, string])], span: 2 },
+  { name: "slug", label: "Endereço (opcional)" },
+  { name: "active", label: "Ativa", type: "checkbox" },
+];
 const famFields: FieldDef[] = [{ name: "name", label: "Nome", required: true, span: 2 }, { name: "sort", label: "Ordem", type: "number" }, { name: "description", label: "Descrição", type: "textarea", span: 3 }];
 
 export default async function BrandsPage() {
@@ -21,9 +27,13 @@ export default async function BrandsPage() {
     supabase.from("categories").select("*").order("sort"),
     supabase.from("olfactory_families").select("*").order("sort"),
   ]);
+  const all = (c.data ?? []) as { id: string; name: string; slug: string; parent_id: string | null; active: boolean; sort: number }[];
+  const roots = all.filter((x) => !x.parent_id);
+  const catFields = catFieldsFor(roots);
+  const ordered = roots.flatMap((r) => [r, ...all.filter((x) => x.parent_id === r.id)]);
   return (
     <>
-      <PageHeader title="Marcas e categorias" />
+      <PageHeader title="Marcas e categorias" description="As categorias principais formam o menu da loja; as subcategorias aparecem dentro delas." />
       <div className="grid gap-8 2xl:grid-cols-2">
         <section>
           <Card title="Nova marca"><EntityForm entity="brands" fields={brandFields} submitLabel="Adicionar marca" /></Card>
@@ -35,8 +45,8 @@ export default async function BrandsPage() {
             <ul className="mt-3 space-y-px">{(f.data ?? []).map((x) => <EditRow key={x.id} entity="olfactory_families" fields={famFields} values={x} summary={x.name} />)}</ul>
           </div>
           <div>
-            <Card title="Nova categoria"><EntityForm entity="categories" fields={catFields} submitLabel="Adicionar categoria" /></Card>
-            <ul className="mt-3 space-y-px">{(c.data ?? []).map((x) => <EditRow key={x.id} entity="categories" fields={catFields} values={x} summary={<>{x.name}{!x.active && <span className="text-sm text-pedra"> — inativa</span>}</>} />)}</ul>
+            <Card title="Nova categoria ou subcategoria"><EntityForm entity="categories" fields={catFields} submitLabel="Adicionar" /></Card>
+            <ul className="mt-3 space-y-px">{ordered.map((x) => <EditRow key={x.id} entity="categories" fields={catFields} values={x} summary={<span className={x.parent_id ? "pl-6 text-sm" : "font-medium"}>{x.parent_id ? "↳ " : ""}{x.name}{!x.active && <span className="text-pedra"> — inativa</span>}</span>} />)}</ul>
           </div>
         </section>
       </div>

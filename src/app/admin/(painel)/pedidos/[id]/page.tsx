@@ -24,8 +24,8 @@ export default async function OrderAdmin({ params }: { params: Promise<{ id: str
         <div className="space-y-6">
           <Card title="Itens">
             <Table head={["Produto", "SKU", "Qtd.", "Unitário", "Total"]}>
-              {o.order_items.map((i: { id: string; product_name: string; brand_name: string | null; volume_ml: number; sku: string; quantity: number; unit_price_cents: number; total_cents: number }) => (
-                <tr key={i.id}><Td>{i.product_name}{i.brand_name ? ` — ${i.brand_name}` : ""} {i.volume_ml} ml</Td><Td>{i.sku}</Td><Td>{i.quantity}</Td><Td className="preco">{formatBRL(i.unit_price_cents)}</Td><Td className="preco">{formatBRL(i.total_cents)}</Td></tr>
+              {o.order_items.map((i: { id: string; product_name: string; brand_name: string | null; variant_label: string | null; sku: string; quantity: number; unit_price_cents: number; total_cents: number }) => (
+                <tr key={i.id}><Td>{i.product_name}{i.brand_name ? ` — ${i.brand_name}` : ""} {i.variant_label ?? ""}</Td><Td>{i.sku}</Td><Td>{i.quantity}</Td><Td className="preco">{formatBRL(i.unit_price_cents)}</Td><Td className="preco">{formatBRL(i.total_cents)}</Td></tr>
               ))}
             </Table>
             <dl className="preco mt-4 grid max-w-xs grid-cols-2 gap-1 text-sm">

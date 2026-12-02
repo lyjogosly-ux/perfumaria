@@ -1,0 +1,20 @@
+<!-- Cole em Supabase → Authentication → Email Templates. Assunto sugerido: "Confirme seu cadastro — PRIME Perfumaria e Importados" -->
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#F7F2EA;padding:32px 0;font-family:Arial,Helvetica,sans-serif;">
+  <tr><td align="center">
+    <table role="presentation" width="560" cellpadding="0" cellspacing="0" style="background:#ffffff;max-width:560px;width:100%;">
+      <tr><td style="background:#000000;padding:28px;text-align:center;">
+        <img src="https://perfumaria-prosperidade1.vercel.app/brand/prime-logo-negativo.png" alt="PRIME Perfumaria e Importados" width="260" style="display:inline-block;width:260px;max-width:80%;height:auto;">
+      </td></tr>
+      <tr><td style="padding:36px 40px 12px;color:#000000;">
+        <h1 style="margin:0 0 16px;font-family:Georgia,'Times New Roman',serif;font-weight:normal;font-size:26px;">Confirme seu cadastro</h1>
+        <p style="margin:0 0 28px;font-size:15px;line-height:1.6;color:#3d3832;">Recebemos seu cadastro na PRIME Perfumaria e Importados. Para ativar sua conta, confirme seu e-mail:</p>
+        <p style="margin:0 0 32px;"><a href="{{ .ConfirmationURL }}" style="display:inline-block;background:#000000;color:#ffffff;text-decoration:none;padding:14px 28px;font-size:15px;">Confirmar e-mail</a></p>
+        <p style="margin:0 0 8px;font-size:12px;line-height:1.5;color:#6B6359;">Se o botão não funcionar, copie e cole este endereço no navegador:<br>{{ .ConfirmationURL }}</p>
+      </td></tr>
+      <tr><td style="padding:24px 40px;border-top:1px solid #E9DFCE;font-size:12px;line-height:1.6;color:#6B6359;">
+        PRIME PERFUMARIA E IMPORTADOS — PRIME IMPORTACAO &amp; EXPORTACAO — CNPJ 62.381.796/0001-27<br>
+        WhatsApp (11) 98719-5232 — prime.import2092@gmail.com
+      </td></tr>
+    </table>
+  </td></tr>
+</table>

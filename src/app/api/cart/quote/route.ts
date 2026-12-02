@@ -22,7 +22,7 @@ export async function POST(req: Request) {
   const { data: { user } } = await supabase.auth.getUser();
 
   const { data: variants } = await supabase.from("product_variants")
-    .select("id, volume_ml, sku, price_cents, promo_price_cents, promo_ends_at, stock, active, products!inner(id, name, slug, active, brands(name), product_images(path, sort))")
+    .select("id, volume_ml, color, option_label, sku, price_cents, promo_price_cents, promo_ends_at, stock, active, products!inner(id, name, slug, active, product_type, brands(name), product_images(path, sort))")
     .in("id", items.map((i) => i.variantId));
 
   const now = Date.now();
@@ -37,7 +37,7 @@ export async function POST(req: Request) {
     const images = [...(p.product_images ?? [])].sort((a: { sort: number }, b: { sort: number }) => a.sort - b.sort);
     return {
       variantId: v.id, available: v.active && p.active && v.stock > 0, quantity: qty, requested: i.quantity,
-      stock: v.stock, name: p.name, slug: p.slug, brand: p.brands?.name ?? null, volumeMl: v.volume_ml, sku: v.sku,
+      stock: v.stock, name: p.name, slug: p.slug, brand: p.brands?.name ?? null, volumeMl: v.volume_ml, label: [v.volume_ml ? `${v.volume_ml} ml` : null, v.color, v.option_label].filter(Boolean).join(" · ") || null, productType: p.product_type, sku: v.sku,
       unitCents: unit, listCents: v.price_cents, totalCents: unit * qty, image: images[0]?.path ?? null,
       message: v.stock < i.quantity ? (v.stock > 0 ? `Apenas ${v.stock} em estoque` : "Esgotado") : null,
     };

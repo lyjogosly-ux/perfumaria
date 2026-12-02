@@ -5,7 +5,7 @@ export default function NotFound() {
       <div>
         <h1 className="font-display text-d-2">Página não encontrada</h1>
         <p className="mt-3 text-pedra">O endereço pode ter mudado ou o produto não está mais disponível.</p>
-        <Link href="/perfumes" className="btn-noir mt-8">Ver perfumes</Link>
+        <Link href="/produtos" className="btn-noir mt-8">Ver perfumes</Link>
       </div>
     </div>
   );
