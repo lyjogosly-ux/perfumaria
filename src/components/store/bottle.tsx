@@ -6,7 +6,15 @@ export function ProductImage({ path, alt, name, priority, kind, sizes = "(max-wi
   path: string | null; alt: string; name: string; priority?: boolean; kind?: string; sizes?: string;
 }) {
   const url = publicImageUrl(path);
-  if (url) return <Image src={url} alt={alt} fill sizes={sizes} priority={priority} className="object-cover" />;
+  if (url) {
+    const illustrative = url.startsWith("/ilustracoes/");
+    return (
+      <>
+        <Image src={url} alt={alt} fill sizes={sizes} priority={priority} className="object-cover" unoptimized={url.endsWith(".svg")} />
+        {illustrative && <span className="absolute bottom-2 right-2 bg-white/85 px-1.5 py-0.5 text-[10px] text-pedra">Imagem ilustrativa</span>}
+      </>
+    );
+  }
   return kind && kind !== "perfume" ? <DeviceSketch name={name} /> : <BottleSketch name={name} />;
 }
 
