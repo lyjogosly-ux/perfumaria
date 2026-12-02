@@ -1,0 +1,30 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html { -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
+  body { @apply bg-white text-noir font-sans; font-size: 1rem; line-height: 1.6; }
+  ::selection { background: #CDB07A; color: #000; }
+  :focus-visible { outline: 2px solid #A8834A; outline-offset: 3px; }
+  h1, h2, h3 { @apply font-display; font-weight: 400; }
+  input, select, textarea { font: inherit; }
+}
+
+@layer components {
+  .container-x { @apply mx-auto w-full max-w-[1320px] px-5 sm:px-8; }
+  .btn { @apply inline-flex items-center justify-center gap-2 px-7 py-3.5 text-[0.95rem] tracking-wide transition-colors duration-300 ease-perfume disabled:cursor-not-allowed disabled:opacity-50; }
+  .btn-noir { @apply btn bg-noir text-white hover:bg-ouro-escuro; }
+  .btn-ouro { @apply btn bg-ouro text-noir hover:bg-ouro-claro; }
+  .btn-linha { @apply btn border border-noir text-noir hover:bg-noir hover:text-white; }
+  .btn-linha-clara { @apply btn border border-areia/60 text-areia hover:bg-areia hover:text-noir; }
+  .field { @apply block w-full border border-noir/20 bg-white px-4 py-3 text-[0.95rem] placeholder:text-pedra/70 focus:border-ouro focus:outline-none focus:ring-1 focus:ring-ouro; }
+  .label { @apply mb-1.5 block text-sm text-pedra; }
+  .link { @apply underline decoration-ouro decoration-1 underline-offset-4 hover:text-ouro-escuro; }
+  .fio { @apply h-px w-full bg-ouro/40; }
+  .preco { font-variant-numeric: lining-nums tabular-nums; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+}
