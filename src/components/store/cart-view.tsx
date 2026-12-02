@@ -18,7 +18,7 @@ export function CartView() {
   useEffect(() => { if (validCep) try { localStorage.setItem("cep", validCep); } catch { /* */ } }, [validCep]);
   // Ajusta quantidades acima do estoque
   useEffect(() => {
-    quote?.lines.forEach((l) => { if (l.requested && l.quantity < l.requested) l.quantity > 0 ? setQuantity(l.variantId, l.quantity) : undefined; });
+    quote?.lines.forEach((l) => { if (l.requested && l.quantity < l.requested && l.quantity > 0) setQuantity(l.variantId, l.quantity); });
   }, [quote, setQuantity]);
 
   if (!ready) return <p className="mt-10 text-pedra">Carregando…</p>;

@@ -18,7 +18,8 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
       <section>
         <h2 className="font-display text-2xl">Privacidade e seus dados</h2>
         <p className="mt-2 max-w-prose text-pedra">Pela LGPD você pode acessar, corrigir e pedir a exclusão dos seus dados. Pedidos já faturados ficam guardados pelo prazo exigido pela legislação fiscal.</p>
-        <a href="/api/account/export" className="btn-linha mt-5">Baixar meus dados</a>
+        {/* eslint-disable-next-line @next/next/no-html-link-for-pages -- download de arquivo, não navegação */}
+        <a href="/api/account/export" className="btn-linha mt-5" download>Baixar meus dados</a>
         <DeletionForm />
       </section>
     </div>

@@ -14,13 +14,17 @@ export function CatalogFilters({ brands, families }: { brands: Opt[]; families: 
 
   const update = (patch: Record<string, string | null>) => {
     const params = new URLSearchParams(sp.toString());
-    for (const [k, v] of Object.entries(patch)) v ? params.set(k, v) : params.delete(k);
+    for (const [k, v] of Object.entries(patch)) {
+      if (v) params.set(k, v);
+      else params.delete(k);
+    }
     params.delete("pagina");
     router.push(`${pathname}?${params}`, { scroll: false });
   };
   const toggleList = (key: string, slug: string) => {
     const current = new Set((sp.get(key) ?? "").split(",").filter(Boolean));
-    current.has(slug) ? current.delete(slug) : current.add(slug);
+    if (current.has(slug)) current.delete(slug);
+    else current.add(slug);
     update({ [key]: [...current].join(",") || null });
   };
   const inList = (key: string, slug: string) => (sp.get(key) ?? "").split(",").includes(slug);

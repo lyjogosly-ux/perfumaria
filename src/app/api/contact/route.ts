@@ -11,7 +11,8 @@ export async function POST(req: Request) {
   if (!(await rateLimit(`contact:${await clientIp()}`, 5, 3600))) return NextResponse.json({ error: "Muitas mensagens enviadas. Tente mais tarde." }, { status: 429 });
   const parsed = contactSchema.safeParse(await req.json().catch(() => null));
   if (!parsed.success) return NextResponse.json({ error: firstError(parsed.error) }, { status: 400 });
-  const { website: _hp, ...data } = parsed.data;
+  const data = { ...parsed.data };
+  delete data.website;
   await createServiceClient().from("contact_messages").insert(data);
   return NextResponse.json({ ok: true });
 }
