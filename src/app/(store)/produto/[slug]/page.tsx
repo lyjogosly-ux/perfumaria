@@ -13,7 +13,7 @@ import { ProductCard, type CatalogItem } from "@/components/store/product-card";
 async function load(slug: string) {
   const supabase = await createClient();
   const { data } = await supabase.from("products")
-    .select("*, brands(name, slug), olfactory_families(name, slug), categories(name, slug, parent:categories!parent_id(name, slug)), product_compat(phone_models(name, brand, sort)), product_images(path, alt, sort), product_variants(id, volume_ml, color, color_hex, option_label, sku, price_cents, promo_price_cents, promo_ends_at, stock, active)")
+    .select("*, brands(name, slug), olfactory_families(name, slug), categories(name, slug, parent:parent_id(name, slug)), product_compat(phone_models(name, brand, sort)), product_images(path, alt, sort), product_variants(id, volume_ml, color, color_hex, option_label, sku, price_cents, promo_price_cents, promo_ends_at, stock, active)")
     .eq("slug", slug).eq("active", true).maybeSingle();
   return { supabase, product: data };
 }

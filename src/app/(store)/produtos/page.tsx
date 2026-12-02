@@ -54,7 +54,7 @@ export default async function CatalogPage({ searchParams }: { searchParams: Prom
       p_colors: list(sp.cor),
       p_volume: int(sp.volume),
       p_min_cents: int(sp.min) !== null ? int(sp.min)! * 100 : null,
-      p_max_cents: int(sp.max) !== null ? int(sp.max)! * 100 : null,
+      p_max_cents: int(sp.max) !== null ? int(sp.max)! * 100 - 1 : null, // faixa: mínimo incluído, máximo excluído
       p_in_stock: sp.estoque === "1",
       p_on_sale: sp.promocao === "1",
       p_only_sold: sp.vendidos === "1",

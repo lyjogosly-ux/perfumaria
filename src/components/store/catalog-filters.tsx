@@ -4,7 +4,7 @@ import { useState } from "react";
 
 type Opt = { name: string; slug: string };
 type Tree = { name: string; slug: string; children: Opt[] }[];
-const PRICES: [string, string, string][] = [["", "50", "Até R$ 50"], ["50", "150", "R$ 50 a R$ 150"], ["150", "400", "R$ 150 a R$ 400"], ["400", "", "Acima de R$ 400"]];
+const PRICES: [string, string, string][] = [["", "50", "Até R$ 49,99"], ["50", "150", "R$ 50 a R$ 149,99"], ["150", "400", "R$ 150 a R$ 399,99"], ["400", "", "R$ 400 ou mais"]];
 const VOLUMES = [30, 50, 75, 80, 100, 125, 150, 200];
 
 export function CatalogFilters({ tree, brands, families, models, colors, showPerfume, showPhone }: {
