@@ -141,3 +141,13 @@ Roteiro manual no sandbox Stone: veja `docs/STONE.md` → "Testes antes de produ
 ## 8. Antes de publicar
 
 Siga o checklist em **`docs/SEGURANCA.md`**.
+
+---
+
+## 9. PRIME Perfumaria e Importados (atualização)
+
+- **Marca:** arquivos em `public/brand/` (SVG e PNG transparentes, versões horizontal/vertical e negativo) e favicon em `src/app/icon.png`. Gerador: `docs/marca/gerar-logo.py`.
+- **E-mails:** modelos com a identidade em `docs/emails/` — cole em Supabase → Authentication → Email Templates.
+- **Catálogo:** tipos de produto (perfume, acessório, eletrônico, importado), categorias e subcategorias, variações por volume, cor e opção, modelos de celular compatíveis (`/admin/modelos`) e "mais vendidos" calculado a partir de pedidos pagos.
+- **Rotas:** `/produtos` (catálogo com filtros) e `/produto/[slug]`; `/perfumes` redireciona.
+- **Selos de segurança:** a seção "Compre com segurança" e o rodapé só exibem itens de pagamento (Stone, Pix, cartão) quando a integração estiver ativa.
